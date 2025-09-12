@@ -1,0 +1,7 @@
+﻿{% extends 'layout.html' %}
+{% block content %}
+<h2>{{ article.title }}</h2>
+<p><a href='{{ article.url }}' target='_blank'>Fonte</a></p>
+{% if article.summary %}<p>{{ article.summary|safe }}</p>{% endif %}
+{% endblock %}
+

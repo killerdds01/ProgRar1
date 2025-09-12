@@ -1,0 +1,50 @@
+﻿{% extends 'layout.html' %}
+{% block content %}
+
+<div class="card">
+  <form class="filters" method="get" action="{{ url_for('web.index') }}">
+    <input type="text" name="q" value="{{ q }}" placeholder="Cerca...">
+    <select name="source">
+      <option value="">Tutte le fonti</option>
+      {% for s in sources_list %}
+        <option value="{{ s }}" {% if s==source %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+    <input type="date" name="from" value="{{ date_from }}">
+    <input type="date" name="to" value="{{ date_to }}">
+    <button type="submit">Filtra</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Articoli ({{ total }})</h2>
+  <ul>
+    {% for a in articles %}
+      <li>
+        <a href="{{ a.url }}" target="_blank" rel="noopener">{{ a.title }}</a>
+        — {{ a.source }}
+        {% if a.published_date %} • {{ a.published_date.strftime('%Y-%m-%d %H:%M') }}{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+  <form action="{{ url_for('web.scrape') }}" method="post"><button>Avvia scraping</button></form>
+</div>
+
+<div class="card">
+  <h3>Articoli per fonte</h3>
+  <canvas id="bySourceChart"></canvas>
+  <script id="bySourceData" type="application/json">{{ by_source|tojson }}</script>
+  <script>
+    const raw = document.getElementById('bySourceData')?.textContent || '{}';
+    let bySource = {};
+    try { bySource = JSON.parse(raw); } catch(e) {}
+    const labels = Object.keys(bySource);
+    const values = Object.values(bySource);
+    const ctx = document.getElementById('bySourceChart');
+    if (ctx && labels.length) {
+      new Chart(ctx, { type: 'bar', data: { labels, datasets: [{ label: 'Conteggio', data: values }] } });
+    }
+  </script>
+</div>
+
+{% endblock %}
