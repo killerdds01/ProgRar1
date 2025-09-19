@@ -3,16 +3,16 @@ from sqlalchemy import String, Integer, Text, DateTime, UniqueConstraint
 from datetime import datetime
 
 
-Base = declarative_base()
+Base = declarative_base() #classe da cui erediteranno i modelli
 
 
-class Article(Base):
+class Article(Base): #modello per gli articoli
     __tablename__ = "articles"
     __table_args__ = (
     UniqueConstraint('url', name='uq_articles_url'),
     )
 
-
+    #definizione delle colonne della tabella
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     title: Mapped[str] = mapped_column(String(500))
     url: Mapped[str] = mapped_column(String(1000), nullable=False)
@@ -24,7 +24,7 @@ class Article(Base):
     scraped_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
 
 
-    def to_dict(self):
+    def to_dict(self): #metodo per convertire l'istanza in un dizionario, converte datetime in ISO-8601
         return {
         "id": self.id,
         "title": self.title,
